@@ -1,0 +1,6 @@
+{
+  "name": "Cornerpoint Media House",
+  "description": "Ultra-modern, premium editorial media company delivering trusted journalism, executive insights, event coverage, and strategic storytelling.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
