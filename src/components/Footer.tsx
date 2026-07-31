@@ -52,7 +52,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigateSection, onOpenPartner
   };
 
   return (
-    <footer id="contact" className="bg-[#FAFAFA] text-[#555555] text-xs pt-20 pb-12 border-t border-[#E5E5E5] transition-colors duration-300">
+    <footer id="contact" className="bg-white text-[#555555] text-xs pt-20 pb-12 border-t border-[#E5E5E5] transition-colors duration-300">
       <div className="max-w-[90rem] mx-auto px-6 sm:px-8 lg:px-12">
         
         {/* Top Footer Main Grid */}

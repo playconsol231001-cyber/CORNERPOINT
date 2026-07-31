@@ -6,7 +6,6 @@ import { Services } from './components/Services';
 import { EditorialShowcase } from './components/EditorialShowcase';
 import { GlobalMap } from './components/GlobalMap';
 import { PartnershipCTA } from './components/PartnershipCTA';
-import { AboutPage } from './components/AboutPage';
 import { ServicesPage } from './components/ServicesPage';
 import { PartnershipsPage } from './components/PartnershipsPage';
 import { ImpactPage } from './components/ImpactPage';
@@ -57,16 +56,6 @@ export default function App() {
 
   const renderMainContent = () => {
     switch (currentPage) {
-      case 'about':
-        return (
-          <AboutPage
-            onOpenPartnerModal={() => setPartnerModalOpen(true)}
-            onNavigateHome={() => {
-              setCurrentPage('home');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-          />
-        );
       case 'company':
       case 'services':
         return (

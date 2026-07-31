@@ -89,10 +89,10 @@ export const Hero: React.FC<HeroProps> = ({
       <div className="absolute inset-0 z-10 opacity-20 pointer-events-none bg-[linear-gradient(to_right,#00000008_1px,transparent_1px),linear-gradient(to_bottom,#00000008_1px,transparent_1px)] bg-[size:4rem_4rem]"></div>
 
       {/* Main Hero Content Container */}
-      <div className="relative z-20 max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 w-full py-12 sm:py-16 flex flex-col justify-center min-h-[70vh] sm:min-h-[78vh]">
+      <div className="relative z-20 max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 w-full py-8 sm:py-12 flex flex-col justify-center min-h-[62vh] sm:min-h-[68vh]">
         
         {/* Top Tagline */}
-        <div className="pt-4 sm:pt-8 mb-6">
+        <div className="pt-4 sm:pt-6 mb-8">
           <motion.div
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}

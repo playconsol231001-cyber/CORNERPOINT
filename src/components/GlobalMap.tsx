@@ -2,7 +2,7 @@ import React from 'react';
 import { GLOBAL_BUREAUS } from '../data/content';
 import { ArrowRight } from 'lucide-react';
 
-const darkWorldMap = 'https://images.unsplash.com/photo-1526778548025-fa2f459cd5c1?auto=format&fit=crop&w=2000&q=80';
+const darkWorldMap = '/images/dark_world_map_1785064243557 copy.jpg';
 
 interface GlobalMapProps {
   onExploreJourney?: () => void;
@@ -10,7 +10,7 @@ interface GlobalMapProps {
 
 export const GlobalMap: React.FC<GlobalMapProps> = ({ onExploreJourney }) => {
   return (
-    <section id="global-presence" className="w-full bg-[#FAFAFA] text-[#111111] py-24 lg:py-32 relative overflow-hidden border-t border-[#E5E5E5] transition-colors duration-300">
+    <section id="global-presence" className="w-full bg-[#FAFAFA] text-[#111111] py-16 lg:py-20 relative overflow-hidden border-t border-[#E5E5E5] transition-colors duration-300">
       
       {/* Background Subtle Tech Grid & Glows */}
       <div className="absolute inset-0 z-0 bg-[radial-gradient(circle_at_50%_50%,rgba(215,25,32,0.05),transparent_70%)] pointer-events-none" />
@@ -19,7 +19,7 @@ export const GlobalMap: React.FC<GlobalMapProps> = ({ onExploreJourney }) => {
       <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 relative z-10">
         
         {/* Section Header */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end mb-12 pb-8 border-b border-[#E5E5E5]">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end mb-10 pb-6 border-b border-[#E5E5E5]">
           <div className="lg:col-span-8 space-y-4">
             <div className="flex items-center gap-3">
               <span className="w-8 h-[2px] bg-[#D71920]"></span>

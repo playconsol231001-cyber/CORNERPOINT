@@ -41,7 +41,6 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   const navLinks: { label: string; page: PageType; targetId: string }[] = [
     { label: 'HOME', page: 'home', targetId: 'hero' },
-    { label: 'ABOUT US', page: 'about', targetId: 'about' },
     { label: 'COMPANY', page: 'company', targetId: 'services' },
     { label: 'OUR PUBLICATIONS', page: 'insights', targetId: 'insights' },
     { label: 'CONTACT', page: 'contact', targetId: 'contact' },

@@ -10,7 +10,6 @@ import {
   Megaphone,
   Handshake,
   ArrowRight,
-  ArrowUpRight,
   Layers
 } from 'lucide-react';
 import { motion } from 'motion/react';
@@ -35,11 +34,11 @@ export const Services: React.FC<ServicesProps> = ({
   onViewAllServices,
 }) => {
   return (
-    <section id="services" className="w-full bg-white text-[#111111] py-24 lg:py-32 relative overflow-hidden border-t border-[#E5E5E5] transition-colors duration-300">
+    <section id="services" className="w-full bg-white text-[#111111] py-8 lg:py-10 relative overflow-hidden border-t border-[#E5E5E5] transition-colors duration-300">
       <div className="max-w-[90rem] mx-auto px-6 sm:px-8 lg:px-12">
         
         {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-16 pb-8 border-b border-[#E5E5E5]">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-12 pb-6 border-b border-[#E5E5E5]">
           <div>
             <div className="flex items-center gap-3 mb-4">
               <span className="w-8 h-[2px] bg-[#D71920]"></span>
@@ -79,13 +78,13 @@ export const Services: React.FC<ServicesProps> = ({
                 viewport={{ once: true }}
                 transition={{ duration: 0.5, delay: idx * 0.08 }}
                 onClick={() => onSelectService(service)}
-                className="group relative p-8 bg-white hover:bg-[#FAFAFA] border-r border-b border-[#E5E5E5] transition-all duration-300 flex flex-col justify-between min-h-[320px] cursor-pointer"
+                className="group relative p-6 bg-white hover:bg-[#FAFAFA] border-r border-b border-[#E5E5E5] transition-all duration-300 flex flex-col justify-between min-h-[260px] cursor-pointer"
               >
                 {/* Top Icon */}
                 <div>
-                  <div className="flex items-center justify-between mb-8">
-                    <div className="w-12 h-12 rounded-none bg-[#FAFAFA] group-hover:bg-[#D71920]/10 flex items-center justify-center transition-colors duration-300 border border-[#E5E5E5]">
-                      <IconComponent className="w-6 h-6 text-[#111111] group-hover:text-[#D71920] transition-colors duration-300" />
+                  <div className="flex items-center justify-between mb-6">
+                    <div className="w-11 h-11 rounded-none bg-[#FAFAFA] group-hover:bg-[#D71920]/10 flex items-center justify-center transition-colors duration-300 border border-[#E5E5E5]">
+                      <IconComponent className="w-5 h-5 text-[#111111] group-hover:text-[#D71920] transition-colors duration-300" />
                     </div>
                   </div>
 
@@ -97,13 +96,6 @@ export const Services: React.FC<ServicesProps> = ({
                   <p className="text-xs text-[#555555] leading-relaxed font-light">
                     {service.description}
                   </p>
-                </div>
-
-                {/* Bottom Red Hover Arrow */}
-                <div className="pt-6 flex items-center justify-end border-t border-[#E5E5E5] transition-colors">
-                  <div className="w-7 h-7 rounded-full bg-[#FAFAFA] group-hover:bg-[#D71920] text-[#555555] group-hover:text-white flex items-center justify-center transition-all duration-300 transform group-hover:translate-x-1 border border-[#E5E5E5] group-hover:border-[#D71920]">
-                    <ArrowUpRight className="w-3.5 h-3.5" />
-                  </div>
                 </div>
 
                 {/* Subtle Red Top Accent Border on Hover */}

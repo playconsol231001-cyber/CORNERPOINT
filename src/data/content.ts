@@ -10,7 +10,7 @@ export const HERO_SLIDES: HeroSlide[] = [
     description: 'Three specialist wires. One editorial standard. Cornerpoint Media House reports the automotive, technology and real estate economies for the executives, investors and policymakers who move them.',
     ctaText: 'OUR PUBLICATIONS',
     bgImage: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=2000&q=80',
-    videoUrl: 'https://assets.mixkit.co/videos/preview/mixkit-aerial-view-of-city-skyscrapers-at-night-41584-large.mp4',
+    videoUrl: '/images/hero-banner.mp4',
     category: 'EXECUTIVE JOURNALISM'
   },
   {
@@ -22,7 +22,7 @@ export const HERO_SLIDES: HeroSlide[] = [
     description: 'Engaging Fortune 500 CEOs, policy visionaries, and tech pioneers through unscripted, high-stakes multimedia broadcasts and executive publications.',
     ctaText: 'ABOUT THE HOUSE',
     bgImage: 'https://images.unsplash.com/photo-1477959858617-67f30ac4ce78?auto=format&fit=crop&w=2000&q=80',
-    videoUrl: 'https://assets.mixkit.co/videos/preview/mixkit-timelapse-of-a-city-at-night-4278-large.mp4',
+    videoUrl: '/images/hero-banner.mp4',
     category: 'LEADERSHIP SERIES'
   },
   {
@@ -34,7 +34,7 @@ export const HERO_SLIDES: HeroSlide[] = [
     description: 'From keynotes in Davos to technology summits in Dubai, our broadcast crews capture, produce, and syndicate real-time coverage globally.',
     ctaText: 'OUR PUBLICATIONS',
     bgImage: 'https://images.unsplash.com/photo-1514565131-fce0801e5785?auto=format&fit=crop&w=2000&q=80',
-    videoUrl: 'https://assets.mixkit.co/videos/preview/mixkit-aerial-view-of-skyscrapers-in-a-city-41583-large.mp4',
+    videoUrl: '/images/hero-banner.mp4',
     category: 'GLOBAL SUMMITS'
   },
   {
@@ -46,7 +46,7 @@ export const HERO_SLIDES: HeroSlide[] = [
     description: 'We partner with enterprise decision-makers to transform complex industry innovations into compelling corporate documentaries and global press campaigns.',
     ctaText: 'BECOME A PARTNER',
     bgImage: 'https://images.unsplash.com/photo-1573164713988-8665fc963095?auto=format&fit=crop&w=2000&q=80',
-    videoUrl: 'https://assets.mixkit.co/videos/preview/mixkit-time-lapse-of-a-busy-city-street-at-night-4224-large.mp4',
+    videoUrl: '/images/hero-banner.mp4',
     category: 'MEDIA STRATEGY'
   }
 ];

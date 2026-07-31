@@ -7,11 +7,11 @@ interface PartnershipCTAProps {
 
 export const PartnershipCTA: React.FC<PartnershipCTAProps> = ({ onOpenPartnerModal }) => {
   return (
-    <section id="partnerships" className="w-full bg-white text-[#111111] py-24 lg:py-32 relative overflow-hidden border-t border-[#E5E5E5] transition-colors duration-300">
+    <section id="partnerships" className="w-full bg-white text-[#111111] py-20 lg:py-24 relative overflow-hidden border-t border-[#E5E5E5] transition-colors duration-300">
       <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
         
         {/* Tagline */}
-        <div className="flex items-center gap-3 mb-8">
+        <div className="flex items-center gap-3 mb-6">
           <span className="w-8 h-[2px] bg-[#D71920]"></span>
           <span className="text-xs sm:text-sm font-bold tracking-[0.25em] text-[#777777] uppercase font-sans">
             WORK WITH US
@@ -19,7 +19,7 @@ export const PartnershipCTA: React.FC<PartnershipCTAProps> = ({ onOpenPartnerMod
         </div>
 
         {/* Split Layout Section */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           
           {/* Left Large Headline */}
           <div className="lg:col-span-7">
@@ -47,28 +47,6 @@ export const PartnershipCTA: React.FC<PartnershipCTAProps> = ({ onOpenPartnerMod
               </button>
             </div>
 
-            {/* Quick Metrics Badges */}
-            <div className="grid grid-cols-2 gap-4 pt-4 border-t border-[#E5E5E5]">
-              <div className="flex items-center gap-3">
-                <div className="p-2 bg-[#FAFAFA] border border-[#E5E5E5] text-[#D71920]">
-                  <Building className="w-4 h-4" />
-                </div>
-                <div>
-                  <span className="text-xs font-bold block text-[#111111]">450+ Brands</span>
-                  <span className="text-[10px] text-[#777777] uppercase font-mono">Syndicated Globally</span>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-3">
-                <div className="p-2 bg-[#FAFAFA] border border-[#E5E5E5] text-[#D71920]">
-                  <TrendingUp className="w-4 h-4" />
-                </div>
-                <div>
-                  <span className="text-xs font-bold block text-[#111111]">12.4M Readers</span>
-                  <span className="text-[10px] text-[#777777] uppercase font-mono">Monthly C-Suite Reach</span>
-                </div>
-              </div>
-            </div>
 
           </div>
 
