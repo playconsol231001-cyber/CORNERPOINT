@@ -84,24 +84,6 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({
           </p>
 
           {/* Quick Metrics Strip */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 pt-8 border-t border-[#E5E5E5]">
-            <div>
-              <p className="font-serif text-3xl font-bold text-[#111111]">15+</p>
-              <p className="text-xs text-[#777777] font-mono tracking-wider uppercase mt-1">Specialized Desks</p>
-            </div>
-            <div>
-              <p className="font-serif text-3xl font-bold text-[#111111]">4.2M+</p>
-              <p className="text-xs text-[#777777] font-mono tracking-wider uppercase mt-1">Global Decision Makers</p>
-            </div>
-            <div>
-              <p className="font-serif text-3xl font-bold text-[#111111]">140+</p>
-              <p className="text-xs text-[#777777] font-mono tracking-wider uppercase mt-1">Syndicated Outlets</p>
-            </div>
-            <div>
-              <p className="font-serif text-3xl font-bold text-[#111111]">99.8%</p>
-              <p className="text-xs text-[#777777] font-mono tracking-wider uppercase mt-1">Verified Accuracy</p>
-            </div>
-          </div>
         </div>
       </section>
 

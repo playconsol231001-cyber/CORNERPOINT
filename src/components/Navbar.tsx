@@ -56,7 +56,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     <>
       <header
         className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 bg-white/95 text-[#111111] backdrop-blur-md border-b border-[#E5E5E5] ${
-          isScrolled ? 'py-3.5 shadow-md' : 'py-5 shadow-xs'
+          isScrolled ? 'py-1.5 shadow-md' : 'py-1 shadow-xs'
         }`}
       >
         <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 flex items-center justify-between">

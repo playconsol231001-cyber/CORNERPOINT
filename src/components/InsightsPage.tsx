@@ -1,10 +1,16 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { FileText, ChevronRight } from 'lucide-react';
 import { PublicationDetailPage } from './PublicationDetailPage';
 import { getPublicationById, publications as publicationData } from '../data/publications';
 
 export const InsightsPage: React.FC = () => {
   const [selectedPublicationId, setSelectedPublicationId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (selectedPublicationId) {
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    }
+  }, [selectedPublicationId]);
 
   const activePublication = getPublicationById(selectedPublicationId);
 
@@ -35,24 +41,6 @@ export const InsightsPage: React.FC = () => {
             Cornerpoint Media House curates three flagship editorial brands, each designed to connect enterprise leaders with credible, polished, and distribution-ready narrative content.
           </p>
 
-          <div className="pt-8 border-t border-[#E5E5E5] grid grid-cols-2 sm:grid-cols-4 gap-6">
-            <div>
-              <p className="font-serif text-3xl font-bold text-[#111111]">3</p>
-              <p className="text-xs text-[#777777] font-mono tracking-wider uppercase mt-1">Flagship Publications</p>
-            </div>
-            <div>
-              <p className="font-serif text-3xl font-bold text-[#111111]">Global</p>
-              <p className="text-xs text-[#777777] font-mono tracking-wider uppercase mt-1">Editorial Network</p>
-            </div>
-            <div>
-              <p className="font-serif text-3xl font-bold text-[#111111]">Quarterly</p>
-              <p className="text-xs text-[#777777] font-mono tracking-wider uppercase mt-1">Publishing Cadence</p>
-            </div>
-            <div>
-              <p className="font-serif text-3xl font-bold text-[#111111]">C-Suite</p>
-              <p className="text-xs text-[#777777] font-mono tracking-wider uppercase mt-1">Audience Focus</p>
-            </div>
-          </div>
         </div>
       </section>
 
@@ -79,13 +67,19 @@ export const InsightsPage: React.FC = () => {
               onClick={() => setSelectedPublicationId(publication.id)}
               className="group text-left bg-[#FAFAFA] border border-[#E5E5E5] hover:border-[#111111] transition-all flex flex-col overflow-hidden shadow-xs"
             >
-              <img
-                src={publication.coverImage}
-                alt={publication.title}
-                className="h-56 w-full object-cover border-b border-[#E5E5E5]"
+              <div
+                className="w-full bg-white border-b border-[#E5E5E5] bg-center bg-no-repeat h-[22rem] md:h-[28rem] lg:h-[34rem]"
+                style={{
+                  backgroundImage: `url(${encodeURI(publication.coverImage)})`,
+                  backgroundSize: 'contain',
+                  backgroundPosition: 'center center',
+                  backgroundRepeat: 'no-repeat'
+                }}
+                role="img"
+                aria-label={publication.title}
               />
 
-              <div className="p-8 flex flex-col flex-1 justify-between space-y-5">
+              <div className="p-6 flex flex-col flex-1 justify-between space-y-5">
                 <div className="space-y-4">
                   <div className="flex items-center justify-between text-[11px] font-mono text-[#777777]">
                     <span className="text-[#D71920] font-bold uppercase">{publication.category}</span>
@@ -95,10 +89,6 @@ export const InsightsPage: React.FC = () => {
                   <h3 className="font-serif text-2xl font-bold text-[#111111] group-hover:text-[#D71920] transition-colors leading-snug">
                     {publication.title}
                   </h3>
-
-                  <p className="text-sm text-[#555555] font-light leading-relaxed">
-                    {publication.summary}
-                  </p>
                 </div>
 
                 <div className="pt-4 border-t border-[#E5E5E5] flex items-center justify-between text-[11px] font-mono font-bold uppercase tracking-wider text-[#111111]">
