@@ -75,8 +75,8 @@ export const Navbar: React.FC<NavbarProps> = ({
             />
           </div>
 
-          {/* Navigation Center (Desktop) */}
-          <nav className="hidden lg:flex items-center gap-6 xl:gap-8">
+          {/* Navigation Right (Desktop) */}
+          <nav className="hidden lg:flex items-center gap-6 xl:gap-8 ml-auto">
             {navLinks.map((link) => {
               const isActive = currentPage === link.page;
 
@@ -84,11 +84,13 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <button
                   key={link.label}
                   onClick={() => handleNavClick(link)}
-                  className={`text-xs font-semibold tracking-[0.16em] transition-colors duration-200 relative group py-1 cursor-pointer ${
-                    isActive ? 'text-[#111111] font-bold' : 'text-[#555555] hover:text-[#D71920]'
+                  className={`text-xs font-semibold tracking-[0.16em] transition-all duration-200 relative group py-1 cursor-pointer ${
+                    isActive ? 'text-[#111111] font-bold' : 'text-[#555555] hover:text-[#D71920] hover:scale-105'
                   }`}
                 >
-                  {link.label}
+                  <span className="inline-block transform transition-transform duration-200 group-hover:scale-105">
+                    {link.label}
+                  </span>
                   <span
                     className={`absolute bottom-0 left-0 h-[2px] bg-[#D71920] transition-all duration-300 ${
                       isActive ? 'w-full' : 'w-0 group-hover:w-full'

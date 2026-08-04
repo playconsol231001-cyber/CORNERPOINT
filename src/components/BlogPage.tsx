@@ -23,6 +23,10 @@ export const BlogPage: React.FC = () => {
   const [activePost, setActivePost] = useState<BlogPost | null>(null);
   const [subscribed, setSubscribed] = useState(false);
   const [subscriberEmail, setSubscriberEmail] = useState('');
+  const [subStart, setSubStart] = useState<number>(Date.now());
+  const [subHoneypot, setSubHoneypot] = useState('');
+  
+  import('../utils/sendForm');
 
   const categories = ['All', 'Press Release', 'Company News', 'Media Insights', 'Executive Interview', 'Industry Trends'];
 
@@ -38,7 +42,18 @@ export const BlogPage: React.FC = () => {
 
   const handleSubscribe = (e: React.FormEvent) => {
     e.preventDefault();
-    setSubscribed(true);
+    // basic anti-bot: honeypot and timing
+    if (subHoneypot && subHoneypot.trim() !== '') return;
+    if (Date.now() - subStart < 1000) return;
+
+    import('../utils/sendForm').then(({ sendForm }) => {
+      sendForm({ type: 'subscribe', email: subscriberEmail })
+        .then(() => setSubscribed(true))
+        .catch((err: any) => {
+          console.error('Subscribe failed', err);
+          alert('Subscription failed: ' + (err?.message || String(err)));
+        });
+    });
   };
 
   return (

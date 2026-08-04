@@ -11,8 +11,6 @@ interface FooterProps {
 export const Footer: React.FC<FooterProps> = ({ onNavigateSection, onOpenPartnerModal, onSelectPage }) => {
   const companyLinks: { label: string; page: PageType }[] = [
     { label: 'About Us', page: 'about' },
-    { label: 'Our Mission', page: 'about' },
-    { label: 'Our Impact', page: 'impact' },
     { label: 'Careers', page: 'careers' },
     { label: 'Contact Us', page: 'contact' },
   ];
@@ -24,19 +22,15 @@ export const Footer: React.FC<FooterProps> = ({ onNavigateSection, onOpenPartner
     { label: 'Executive Interviews', page: 'services' },
     { label: 'Multimedia Production', page: 'services' },
     { label: 'Press & Announcements', page: 'blog' },
-    { label: 'Media Partnerships', page: 'partnerships' },
   ];
 
-  const partnerLinks = [
+  const partnerLinks: Array<{ label: string; action: 'modal' | 'mediakit'; page?: PageType }> = [
     { label: 'Partner With Us', action: 'modal' },
     { label: 'Media Kit', action: 'mediakit' },
-    { label: 'Advertising Opportunities', page: 'partnerships' as PageType },
   ];
 
   const resourceLinks: { label: string; page: PageType }[] = [
     { label: 'Insights & Whitepapers', page: 'insights' },
-    { label: 'Case Studies', page: 'case-studies' },
-    { label: 'Press Room & Blog', page: 'blog' },
     { label: 'FAQ Hub', page: 'faq' },
   ];
 
@@ -157,11 +151,11 @@ export const Footer: React.FC<FooterProps> = ({ onNavigateSection, onOpenPartner
             </ul>
           </div>
 
-          {/* Col 4: MEDIA PARTNERSHIPS & RESOURCES (2 cols) */}
+          {/* Col 4: PARTNERS & RESOURCES (2 cols) */}
           <div className="lg:col-span-2 space-y-6">
             <div className="space-y-4">
               <h4 className="text-xs font-bold uppercase tracking-[0.2em] text-[#111111] font-mono">
-                MEDIA PARTNERSHIPS
+                PARTNERS
               </h4>
               <ul className="space-y-2.5">
                 {partnerLinks.map((item) => (
@@ -237,19 +231,20 @@ export const Footer: React.FC<FooterProps> = ({ onNavigateSection, onOpenPartner
 
             {/* Direct Contact Details Block */}
             <div className="pt-4 border-t border-[#E5E5E5] space-y-3 text-[12px]">
-              <div className="flex items-center gap-3 text-[#555555]">
-                <MapPin className="w-4 h-4 text-[#D71920] shrink-0" />
-                <span>Florida, USA</span>
+              <div className="text-[#111111] font-semibold">Company</div>
+              <div className="text-[#555555] leading-relaxed">
+                <p>Cornerpoint Media House Inc</p>
               </div>
-              <div className="flex items-center gap-3 text-[#555555]">
+              <div className="text-[#111111] font-semibold pt-3">Mailing Address</div>
+              <div className="text-[#555555] leading-relaxed">
+                <p>7901 4th St N #STE 300</p>
+                <p>St. Petersburg, FL, 33702, USA</p>
+              </div>
+              <div className="flex items-center gap-3 text-[#555555] pt-3">
                 <Mail className="w-4 h-4 text-[#D71920] shrink-0" />
                 <a href="mailto:info@cornerpointmedia.com" className="hover:text-[#D71920] transition-colors">
                   info@cornerpointmedia.com
                 </a>
-              </div>
-              <div className="flex items-center gap-3 text-[#555555]">
-                <Phone className="w-4 h-4 text-[#D71920] shrink-0" />
-                <span>+1 (305) 555-0198</span>
               </div>
             </div>
           </div>

@@ -32,6 +32,13 @@ export const CareersPage: React.FC = () => {
     coverLetter: ''
   });
 
+  // simple captcha + anti-bot for applications
+  const [appCaptchaQuestion, setAppCaptchaQuestion] = useState('');
+  const [appCaptchaAnswer, setAppCaptchaAnswer] = useState<number | null>(null);
+  const [appCaptchaInput, setAppCaptchaInput] = useState('');
+  const [appHoneypot, setAppHoneypot] = useState('');
+  const [appStart, setAppStart] = useState<number>(Date.now());
+
   const departments = ['All', 'Editorial', 'Video Production', 'Media Sales', 'Technology', 'Creative Direction', 'Strategy'];
 
   const filteredJobs = selectedDept === 'All'
@@ -42,8 +49,31 @@ export const CareersPage: React.FC = () => {
 
   const handleApplySubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setAppliedSubmitted(true);
+    // anti-bot checks
+    if (appHoneypot && appHoneypot.trim() !== '') return;
+    if (Date.now() - appStart < 1500) return;
+    if (appCaptchaAnswer === null || parseInt(appCaptchaInput || '0', 10) !== appCaptchaAnswer) return;
+
+    // send
+    import('../utils/sendForm').then(({ sendForm }) => {
+      sendForm({ type: 'careers', applicant })
+        .then(() => setAppliedSubmitted(true))
+        .catch((err: any) => {
+          console.error('Application submit failed', err);
+          alert('Submission failed: ' + (err?.message || String(err)));
+        });
+    });
   };
+
+  React.useEffect(() => {
+    // generate app captcha
+    const a = Math.floor(Math.random() * 20) + 4;
+    const b = Math.floor(Math.random() * 20) + 3;
+    setAppCaptchaQuestion(`${a} + ${b} = ?`);
+    setAppCaptchaAnswer(a + b);
+    setAppCaptchaInput('');
+    setAppStart(Date.now());
+  }, [applyModalJob]);
 
   return (
     <div className="bg-white text-[#111111] pt-28 pb-20">
@@ -430,6 +460,14 @@ export const CareersPage: React.FC = () => {
                       onChange={(e) => setApplicant({ ...applicant, coverLetter: e.target.value })}
                       className="w-full p-3 bg-[#FAFAFA] border border-[#E5E5E5] text-xs outline-none focus:border-[#D71920]"
                     ></textarea>
+                  </div>
+
+                  {/* Captcha for application */}
+                  <div className="flex items-center gap-3">
+                    <div className="text-xs font-mono text-[#777777]">Verification:</div>
+                    <div className="text-sm font-semibold">{appCaptchaQuestion}</div>
+                    <input value={appCaptchaInput} onChange={(e) => setAppCaptchaInput(e.target.value.replace(/[^0-9]/g, ''))} placeholder="Answer" className="w-20 px-3 py-2 bg-white border border-[#E5E5E5] rounded" />
+                    <input type="text" value={appHoneypot} onChange={(e) => setAppHoneypot(e.target.value)} tabIndex={-1} autoComplete="off" style={{position:'absolute',left:'-9999px'}} />
                   </div>
 
                   <div className="pt-2 flex justify-end">

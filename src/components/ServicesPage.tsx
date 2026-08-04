@@ -24,6 +24,7 @@ import {
   Briefcase,
   Users
 } from 'lucide-react';
+import { ScheduleModal } from './ScheduleModal';
 import { EXPANDED_SERVICES } from '../data/expandedContent';
 import { ServiceItem } from '../types';
 
@@ -36,6 +37,7 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({
   onOpenPartnerModal,
   onSelectServiceDetail
 }) => {
+  const [scheduleOpen, setScheduleOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [activeModalService, setActiveModalService] = useState<ServiceItem | null>(null);
 
@@ -126,7 +128,11 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.3 }}
-              className="bg-[#FAFAFA] border border-[#E5E5E5] p-8 hover:border-[#111111] transition-all duration-300 flex flex-col justify-between group shadow-xs hover:shadow-md"
+              role="button"
+              tabIndex={0}
+              onClick={() => setActiveModalService(service)}
+              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') setActiveModalService(service); }}
+              className="bg-[#FAFAFA] border border-[#E5E5E5] p-8 hover:border-[#111111] transition-all duration-300 flex flex-col justify-between group shadow-xs hover:shadow-md cursor-pointer"
             >
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
@@ -146,14 +152,10 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({
                   {service.description}
                 </p>
 
-                {service.fullDetails?.metrics && (
-                  <div className="pt-2 text-xs font-mono font-semibold text-[#D71920]">
-                    Impact Benchmark: {service.fullDetails.metrics}
-                  </div>
-                )}
               </div>
 
-              <div className="pt-8 border-t border-[#E5E5E5] mt-6 flex items-center justify-between">
+              {/* Action button hidden per current request */}
+              {/* <div className="pt-8 border-t border-[#E5E5E5] mt-6 flex items-center justify-between">
                 <button
                   onClick={() => setActiveModalService(service)}
                   className="inline-flex items-center gap-2 text-xs font-bold font-mono text-[#111111] group-hover:text-[#D71920] transition-colors uppercase tracking-wider cursor-pointer"
@@ -161,60 +163,9 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({
                   <span>FULL DETAILS & PROCESS</span>
                   <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                 </button>
-              </div>
+              </div> */}
             </motion.div>
           ))}
-        </div>
-      </section>
-
-      {/* Corporate Workflow & Deliverables Framework */}
-      <section className="bg-[#FAFAFA] border-y border-[#E5E5E5] py-20 px-6 sm:px-8 lg:px-12 my-12">
-        <div className="max-w-7xl mx-auto space-y-12">
-          <div className="text-center max-w-3xl mx-auto space-y-4">
-            <span className="text-xs font-mono font-bold tracking-[0.25em] text-[#D71920] uppercase">
-              METHODOLOGY
-            </span>
-            <h3 className="font-serif text-3xl sm:text-4xl font-normal text-[#111111]">
-              Our 4-Stage Executive Delivery Process
-            </h3>
-            <p className="text-[#555555] text-sm font-light">
-              Every Cornerpoint service follows a standardized, SEC-compliant workflow designed to minimize executive time commitment while maximizing global media impact.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-            <div className="bg-white p-6 border border-[#E5E5E5] space-y-3">
-              <span className="font-mono text-xs text-[#D71920] font-bold">STAGE 01</span>
-              <h4 className="font-serif text-lg font-bold text-[#111111]">Strategic Discovery</h4>
-              <p className="text-xs text-[#555555] leading-relaxed">
-                Executive briefing, message architecture alignment, target audience framing, and legal compliance scope review.
-              </p>
-            </div>
-
-            <div className="bg-white p-6 border border-[#E5E5E5] space-y-3">
-              <span className="font-mono text-xs text-[#D71920] font-bold">STAGE 02</span>
-              <h4 className="font-serif text-lg font-bold text-[#111111]">Editorial & Production</h4>
-              <p className="text-xs text-[#555555] leading-relaxed">
-                4K cinema camera recording, high-level journalist Q&A drafting, motion graphics animation, and fact verification.
-              </p>
-            </div>
-
-            <div className="bg-white p-6 border border-[#E5E5E5] space-y-3">
-              <span className="font-mono text-xs text-[#D71920] font-bold">STAGE 03</span>
-              <h4 className="font-serif text-lg font-bold text-[#111111]">Multi-Channel Release</h4>
-              <p className="text-xs text-[#555555] leading-relaxed">
-                Simultaneous wire distribution across Bloomberg terminals, digital magazine portals, and global broadcast feeds.
-              </p>
-            </div>
-
-            <div className="bg-white p-6 border border-[#E5E5E5] space-y-3">
-              <span className="font-mono text-xs text-[#D71920] font-bold">STAGE 04</span>
-              <h4 className="font-serif text-lg font-bold text-[#111111]">Analytics & Verification</h4>
-              <p className="text-xs text-[#555555] leading-relaxed">
-                Full impression auditing, executive audience demographic reporting, and long-tail lead asset integration.
-              </p>
-            </div>
-          </div>
         </div>
       </section>
 
@@ -234,12 +185,13 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({
           </div>
 
           <button
-            onClick={onOpenPartnerModal}
+            onClick={() => setScheduleOpen(true)}
             className="px-8 py-4 bg-[#D71920] hover:bg-[#B81218] text-white text-xs font-mono font-bold tracking-[0.2em] uppercase transition-all shadow-lg shrink-0 cursor-pointer flex items-center gap-3"
           >
             <span>SCHEDULE STRATEGY CALL</span>
             <ArrowRight className="w-4 h-4" />
           </button>
+          <ScheduleModal isOpen={scheduleOpen} onClose={() => setScheduleOpen(false)} />
         </div>
       </section>
 
@@ -335,21 +287,6 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({
                   )}
                 </div>
               )}
-
-              <div className="pt-6 border-t border-[#E5E5E5] flex flex-col sm:flex-row items-center justify-between gap-4">
-                <div className="text-xs text-[#777777] font-mono">
-                  Benchmark: {activeModalService.fullDetails?.metrics || 'Guaranteed High Impact'}
-                </div>
-                <button
-                  onClick={() => {
-                    setActiveModalService(null);
-                    onOpenPartnerModal();
-                  }}
-                  className="px-6 py-3 bg-[#111111] hover:bg-[#D71920] text-white text-xs font-mono font-bold tracking-widest uppercase transition-colors cursor-pointer w-full sm:w-auto"
-                >
-                  REQUEST SERVICE PROPOSAL
-                </button>
-              </div>
             </motion.div>
           </div>
         )}

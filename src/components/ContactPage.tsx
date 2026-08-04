@@ -15,11 +15,20 @@ import {
   HelpCircle
 } from 'lucide-react';
 import { EXPANDED_FAQS } from '../data/expandedContent';
+import { sendForm } from '../utils/sendForm';
 
 export const ContactPage: React.FC = () => {
   const [formSubmitted, setFormSubmitted] = useState(false);
   const [selectedBureau, setSelectedBureau] = useState('Florida HQ');
   const [openFaqId, setOpenFaqId] = useState<string | null>(null);
+
+  // CAPTCHA and anti-bot state
+  const [captchaQuestion, setCaptchaQuestion] = useState('');
+  const [captchaAnswer, setCaptchaAnswer] = useState<number | null>(null);
+  const [captchaInput, setCaptchaInput] = useState('');
+  const [captchaError, setCaptchaError] = useState<string | null>(null);
+  const [formStartTime, setFormStartTime] = useState<number>(Date.now());
+  const [honeypot, setHoneypot] = useState('');
 
   const [formData, setFormData] = useState({
     name: '',
@@ -28,8 +37,7 @@ export const ContactPage: React.FC = () => {
     phone: '',
     country: 'United States',
     industry: 'Financial Services',
-    projectType: 'News Publishing & PR',
-    budget: '$15k - $35k',
+    // projectType and budget removed per request
     message: ''
   });
 
@@ -46,8 +54,47 @@ export const ContactPage: React.FC = () => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setFormSubmitted(true);
+    setCaptchaError(null);
+
+    // Honeypot check (bots often fill hidden fields)
+    if (honeypot && honeypot.trim() !== '') {
+      setCaptchaError('Captcha validation failed.');
+      return;
+    }
+
+    // Timing check: require at least 2.5s spent on the form to deter automated submits
+    const elapsed = Date.now() - formStartTime;
+    if (elapsed < 2500) {
+      setCaptchaError('Please take a moment to complete the form before submitting.');
+      return;
+    }
+
+    // Math captcha validation
+    if (captchaAnswer === null || parseInt(captchaInput || '0', 10) !== captchaAnswer) {
+      setCaptchaError('Incorrect answer to the verification question. Please try again.');
+      return;
+    }
+
+    // send to server endpoint
+    sendForm({ type: 'contact', ...formData })
+      .then(() => setFormSubmitted(true))
+      .catch((err: any) => setCaptchaError(err?.message || String(err) || 'Submission failed — please try again later.'));
   };
+
+  // Generate a simple math captcha (two numbers addition)
+  const generateCaptcha = () => {
+    const a = Math.floor(Math.random() * 40) + 10; // 10-49
+    const b = Math.floor(Math.random() * 40) + 5; // 5-44
+    setCaptchaQuestion(`${a} + ${b} = ?`);
+    setCaptchaAnswer(a + b);
+    setCaptchaInput('');
+    setCaptchaError(null);
+    setFormStartTime(Date.now());
+  };
+
+  React.useEffect(() => {
+    generateCaptcha();
+  }, []);
 
   return (
     <div className="bg-white text-[#111111] pt-28 pb-20">
@@ -71,96 +118,8 @@ export const ContactPage: React.FC = () => {
 
       {/* Bureau Location Selector & Contact Grid */}
       <section className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 py-16 space-y-12">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
-          {/* Left Bureau Info */}
-          <div className="lg:col-span-5 space-y-8">
-            <div className="space-y-3">
-              <span className="text-xs font-mono font-bold tracking-[0.25em] text-[#D71920] uppercase">
-                GLOBAL OFFICES
-              </span>
-              <h2 className="font-serif text-3xl font-normal text-[#111111]">
-                Bureau Directory
-              </h2>
-            </div>
-
-            {/* Bureau Tab Selector */}
-            <div className="grid grid-cols-2 gap-2">
-              {bureaus.map((b) => (
-                <button
-                  key={b.city}
-                  onClick={() => setSelectedBureau(b.city)}
-                  className={`p-3 text-left text-xs font-mono font-bold uppercase border transition-all cursor-pointer ${
-                    selectedBureau === b.city
-                      ? 'bg-[#111111] text-white border-[#111111]'
-                      : 'bg-[#FAFAFA] text-[#555555] border-[#E5E5E5] hover:border-[#111111]'
-                  }`}
-                >
-                  {b.city}
-                </button>
-              ))}
-            </div>
-
-            {/* Active Bureau Details Box */}
-            <div className="bg-[#FAFAFA] border border-[#E5E5E5] p-8 space-y-6 shadow-xs">
-              <h3 className="font-serif text-2xl font-bold text-[#111111]">{activeBureau.city}</h3>
-
-              <div className="space-y-4 text-xs text-[#555555]">
-                <div className="flex items-start gap-3">
-                  <MapPin className="w-4 h-4 text-[#D71920] shrink-0 mt-0.5" />
-                  <span>{activeBureau.address}</span>
-                </div>
-                <div className="flex items-center gap-3">
-                  <Phone className="w-4 h-4 text-[#D71920] shrink-0" />
-                  <span>{activeBureau.phone}</span>
-                </div>
-                <div className="flex items-center gap-3">
-                  <Mail className="w-4 h-4 text-[#D71920] shrink-0" />
-                  <a href={`mailto:${activeBureau.email}`} className="hover:text-[#D71920] transition-colors">
-                    {activeBureau.email}
-                  </a>
-                </div>
-                <div className="flex items-center gap-3">
-                  <Clock className="w-4 h-4 text-[#D71920] shrink-0" />
-                  <span>{activeBureau.hours}</span>
-                </div>
-              </div>
-
-              {/* Map Placeholder */}
-              <div className="w-full h-48 bg-[#E5E5E5] border border-[#E5E5E5] flex flex-col items-center justify-center p-4 text-center text-xs font-mono text-[#555555]">
-                <Globe2 className="w-8 h-8 text-[#D71920] mb-2 animate-pulse" />
-                <span>[ INTERACTIVE MAP PLACEHOLDER ]</span>
-                <span className="text-[10px] text-[#777777] mt-1">{activeBureau.city} Satellite Coordinates Active</span>
-              </div>
-            </div>
-
-            {/* Department Contacts List */}
-            <div className="space-y-4 pt-4 border-t border-[#E5E5E5]">
-              <h3 className="text-xs font-mono font-bold uppercase tracking-widest text-[#111111]">
-                DEPARTMENTAL DESKS
-              </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-                <div className="p-4 bg-[#FAFAFA] border border-[#E5E5E5]">
-                  <p className="font-mono font-bold text-[#111111]">Sales & Partnerships</p>
-                  <p className="text-[#555555] text-[11px] mt-0.5">partnerships@cornerpointmedia.com</p>
-                </div>
-                <div className="p-4 bg-[#FAFAFA] border border-[#E5E5E5]">
-                  <p className="font-mono font-bold text-[#111111]">Editorial Desk</p>
-                  <p className="text-[#555555] text-[11px] mt-0.5">editorial@cornerpointmedia.com</p>
-                </div>
-                <div className="p-4 bg-[#FAFAFA] border border-[#E5E5E5]">
-                  <p className="font-mono font-bold text-[#111111]">Media Buying</p>
-                  <p className="text-[#555555] text-[11px] mt-0.5">mediabuying@cornerpointmedia.com</p>
-                </div>
-                <div className="p-4 bg-[#FAFAFA] border border-[#E5E5E5]">
-                  <p className="font-mono font-bold text-[#111111]">Careers Desk</p>
-                  <p className="text-[#555555] text-[11px] mt-0.5">careers@cornerpointmedia.com</p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Right Contact Form */}
-          <div className="lg:col-span-7 bg-[#FAFAFA] border border-[#E5E5E5] p-5 sm:p-8 lg:p-12 shadow-xs">
+        <div className="max-w-3xl mx-auto">
+          <div className="bg-white border border-[#EAEAEA] p-8 sm:p-10 lg:p-12 rounded-xl shadow-lg">
             {formSubmitted ? (
               <div className="text-center py-16 space-y-6">
                 <div className="w-16 h-16 bg-[#D71920] text-white flex items-center justify-center rounded-full mx-auto shadow-md">
@@ -291,44 +250,11 @@ export const ContactPage: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                  <div className="space-y-2">
-                    <label className="text-[11px] font-mono font-bold uppercase text-[#111111]">
-                      PROJECT TYPE *
-                    </label>
-                    <select
-                      value={formData.projectType}
-                      onChange={(e) => setFormData({ ...formData, projectType: e.target.value })}
-                      className="w-full px-4 py-3 bg-white border border-[#E5E5E5] focus:border-[#D71920] outline-none text-xs text-[#111111] transition-colors"
-                    >
-                      <option>News Publishing & PR</option>
-                      <option>Digital Magazine Feature</option>
-                      <option>4K Video & Documentary</option>
-                      <option>Media Partnership & Ad Buy</option>
-                      <option>Executive Podcast Series</option>
-                    </select>
-                  </div>
-
-                  <div className="space-y-2">
-                    <label className="text-[11px] font-mono font-bold uppercase text-[#111111]">
-                      ESTIMATED BUDGET RANGE *
-                    </label>
-                    <select
-                      value={formData.budget}
-                      onChange={(e) => setFormData({ ...formData, budget: e.target.value })}
-                      className="w-full px-4 py-3 bg-white border border-[#E5E5E5] focus:border-[#D71920] outline-none text-xs text-[#111111] transition-colors"
-                    >
-                      <option>$15,000 - $35,000</option>
-                      <option>$35,000 - $75,000</option>
-                      <option>$75,000 - $150,000</option>
-                      <option>$150,000+</option>
-                    </select>
-                  </div>
-                </div>
+                {/* Project Type & Budget removed per user request */}
 
                 <div className="space-y-2">
                   <label className="text-[11px] font-mono font-bold uppercase text-[#111111]">
-                    PROJECT OVERVIEW & SPECIFIC OBJECTIVES *
+                    Note *
                   </label>
                   <textarea
                     required
@@ -340,18 +266,59 @@ export const ContactPage: React.FC = () => {
                   ></textarea>
                 </div>
 
-                <div className="flex items-center justify-between pt-2">
-                  <span className="text-[10px] text-[#777777] font-mono">
-                    * Guaranteed Response Time: Under 24 Hours
-                  </span>
-                  <button
-                    type="submit"
-                    className="px-8 py-4 bg-[#D71920] hover:bg-[#B81218] text-white text-xs font-mono font-bold tracking-[0.2em] uppercase transition-colors flex items-center gap-2 cursor-pointer shadow-md"
-                  >
-                    <span>SUBMIT INQUIRY</span>
-                    <Send className="w-4 h-4" />
-                  </button>
+                <div className="flex items-center justify-end pt-2">
+                  <div className="flex items-center gap-4">
+                    {/* Honeypot field - hidden from users, traps bots */}
+                    <input
+                      type="text"
+                      value={honeypot}
+                      onChange={(e) => setHoneypot(e.target.value)}
+                      tabIndex={-1}
+                      autoComplete="off"
+                      aria-hidden="true"
+                      style={{ position: 'absolute', left: '-9999px', top: 'auto', width: '1px', height: '1px', overflow: 'hidden' }}
+                    />
+
+                    {/* Modern compact Captcha card */}
+                    <div className="flex items-center gap-4">
+                      <div className="flex items-center gap-3 bg-white border border-[#E5E5E5] rounded-md p-3 shadow-sm">
+                        <HelpCircle className="w-5 h-5 text-[#D71920] flex-shrink-0" />
+                        <div className="flex flex-col">
+                          <div className="text-[11px] font-mono font-bold uppercase text-[#111111]">Verification</div>
+                          <div className="flex items-center gap-3 mt-1">
+                            <div className="text-sm font-semibold text-[#111111] bg-[#F8F8F8] px-3 py-2 rounded-md">{captchaQuestion}</div>
+                            <input
+                              type="text"
+                              required
+                              aria-label="Captcha answer"
+                              value={captchaInput}
+                              onChange={(e) => setCaptchaInput(e.target.value.replace(/[^0-9]/g, ''))}
+                              placeholder="Answer"
+                              className="w-20 px-3 py-2 bg-white border border-[#E5E5E5] focus:border-[#D71920] outline-none text-sm text-[#111111] transition-colors rounded-md"
+                            />
+                            <button
+                              type="button"
+                              onClick={generateCaptcha}
+                              aria-label="Regenerate verification question"
+                              className="text-sm text-[#777777] hover:text-[#111111] px-2 py-1"
+                            >
+                              ↻
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <button
+                      type="submit"
+                      className="px-6 py-3 bg-[#D71920] hover:bg-[#B81218] text-white text-xs font-mono font-bold tracking-[0.2em] uppercase transition-colors flex items-center gap-2 cursor-pointer shadow-md"
+                    >
+                      <span>SUBMIT INQUIRY</span>
+                      <Send className="w-4 h-4" />
+                    </button>
+                  </div>
                 </div>
+                {captchaError && <div className="text-sm text-[#B81218] pt-2">{captchaError}</div>}
               </form>
             )}
           </div>

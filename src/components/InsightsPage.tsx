@@ -59,27 +59,24 @@ export const InsightsPage: React.FC = () => {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 items-stretch">
           {publicationData.map((publication) => (
             <button
               key={publication.id}
               type="button"
               onClick={() => setSelectedPublicationId(publication.id)}
-              className="group text-left bg-[#FAFAFA] border border-[#E5E5E5] hover:border-[#111111] transition-all flex flex-col overflow-hidden shadow-xs"
+              className="group text-left bg-[#FAFAFA] border border-[#E5E5E5] hover:border-[#111111] transition-all flex flex-col overflow-hidden shadow-xs h-full"
             >
-              <div
-                className="w-full bg-white border-b border-[#E5E5E5] bg-center bg-no-repeat h-[22rem] md:h-[28rem] lg:h-[34rem]"
-                style={{
-                  backgroundImage: `url(${encodeURI(publication.coverImage)})`,
-                  backgroundSize: 'contain',
-                  backgroundPosition: 'center center',
-                  backgroundRepeat: 'no-repeat'
-                }}
-                role="img"
-                aria-label={publication.title}
-              />
+              <div className="w-full bg-white border-b border-[#E5E5E5] h-[24.5rem] md:h-[30.5rem] lg:h-[36.5rem] flex items-center justify-center overflow-hidden">
+                <img
+                  src={publication.coverImage}
+                  alt={publication.title}
+                  className="h-full w-full object-contain"
+                  loading="lazy"
+                />
+              </div>
 
-              <div className="p-6 flex flex-col flex-1 justify-between space-y-5">
+              <div className="p-6 flex flex-col flex-1 justify-between gap-5">
                 <div className="space-y-4">
                   <div className="flex items-center justify-between text-[11px] font-mono text-[#777777]">
                     <span className="text-[#D71920] font-bold uppercase">{publication.category}</span>

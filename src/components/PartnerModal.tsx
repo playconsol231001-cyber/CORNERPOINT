@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { X, Send, CheckCircle2, ShieldCheck, Sparkles, Building, Mail, Phone, User } from 'lucide-react';
+import { X, Send, CheckCircle2, ShieldCheck, Sparkles, Building, Mail, Phone, User, HelpCircle } from 'lucide-react';
+import { sendForm } from '../utils/sendForm';
 import { motion, AnimatePresence } from 'motion/react';
 
 interface PartnerModalProps {
@@ -9,22 +10,95 @@ interface PartnerModalProps {
 
 export const PartnerModal: React.FC<PartnerModalProps> = ({ isOpen, onClose }) => {
   const [submitted, setSubmitted] = useState(false);
+  // simple captcha + anti-bot
+  const [captchaQuestion, setCaptchaQuestion] = useState('');
+  const [captchaAnswer, setCaptchaAnswer] = useState<number | null>(null);
+  const [captchaInput, setCaptchaInput] = useState('');
+  const [honeypot, setHoneypot] = useState('');
+  const [formStart, setFormStart] = useState<number>(Date.now());
   const [formData, setFormData] = useState({
     fullName: '',
     executiveTitle: '',
     company: '',
     email: '',
     phone: '',
-    partnershipType: 'Event Coverage & Broadcast',
-    budgetTier: '$50,000 - $100,000',
     message: '',
   });
+  const [error, setError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  React.useEffect(() => {
+    if (!isOpen) return;
+
+    const a = Math.floor(Math.random() * 20) + 5;
+    const b = Math.floor(Math.random() * 30) + 3;
+
+    setCaptchaQuestion(`${a} + ${b} = ?`);
+    setCaptchaAnswer(a + b);
+    setCaptchaInput('');
+    setHoneypot('');
+    setFormStart(Date.now());
+    setError(null);
+    setIsSubmitting(false);
+    setSubmitted(false);
+    setFormData({
+      fullName: '',
+      executiveTitle: '',
+      company: '',
+      email: '',
+      phone: '',
+      message: '',
+    });
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitted(true);
+    setError(null);
+
+    if (!formData.fullName.trim() || !formData.executiveTitle.trim() || !formData.company.trim() || !formData.email.trim() || !formData.phone.trim() || !formData.message.trim()) {
+      setError('Please complete all required fields before submitting.');
+      return;
+    }
+
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailPattern.test(formData.email.trim())) {
+      setError('Please enter a valid corporate email address.');
+      return;
+    }
+
+    if (honeypot && honeypot.trim() !== '') {
+      setError('Submission blocked: bot detection triggered.');
+      return;
+    }
+
+    if (Date.now() - formStart < 1500) {
+      setError('Please take a moment to complete the form before submitting.');
+      return;
+    }
+
+    if (!captchaInput) {
+      setError('Please answer the verification question.');
+      return;
+    }
+
+    if (captchaAnswer === null || parseInt(captchaInput || '0', 10) !== captchaAnswer) {
+      setError('Incorrect verification answer. Please try again.');
+      return;
+    }
+
+    setIsSubmitting(true);
+
+    try {
+      await sendForm({ type: 'partner', ...formData });
+      setSubmitted(true);
+    } catch (err: any) {
+      console.error('Partner submit error', err);
+      setError(err?.message || 'Submission failed — please try again later.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleReset = () => {
@@ -169,49 +243,29 @@ export const PartnerModal: React.FC<PartnerModalProps> = ({ isOpen, onClose }) =
                       className="w-full bg-[#FAFAFA] border border-[#E5E5E5] focus:border-[#D71920] px-4 py-3 text-xs text-[#111111] placeholder-[#777777] focus:outline-none transition-colors rounded-lg"
                     />
                   </div>
-                </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                  {/* Partnership Type */}
+                  {/* Phone */}
                   <div className="space-y-2">
-                    <label className="text-xs font-mono uppercase tracking-wider text-[#111111] font-semibold">
-                      Partnership Scope *
+                    <label className="text-xs font-mono uppercase tracking-wider text-[#111111] font-semibold flex items-center gap-2">
+                      <Phone className="w-3.5 h-3.5 text-[#D71920]" />
+                      Phone Number *
                     </label>
-                    <select
-                      value={formData.partnershipType}
-                      onChange={(e) => setFormData({ ...formData, partnershipType: e.target.value })}
-                      className="w-full bg-[#FAFAFA] border border-[#E5E5E5] focus:border-[#D71920] px-4 py-3 text-xs text-[#111111] focus:outline-none transition-colors rounded-lg"
-                    >
-                      <option value="Event Coverage & Broadcast" className="bg-white text-[#111111]">Event Coverage & Broadcast</option>
-                      <option value="Executive C-Suite Interview" className="bg-white text-[#111111]">Executive C-Suite Interview</option>
-                      <option value="Digital Magazine Feature" className="bg-white text-[#111111]">Digital Magazine Feature</option>
-                      <option value="Press Wire & Tier-1 Placement" className="bg-white text-[#111111]">Press Wire & Tier-1 Placement</option>
-                      <option value="Multi-Year Media Alliance" className="bg-white text-[#111111]">Multi-Year Media Alliance</option>
-                    </select>
-                  </div>
-
-                  {/* Budget Tier */}
-                  <div className="space-y-2">
-                    <label className="text-xs font-mono uppercase tracking-wider text-[#111111] font-semibold">
-                      Projected Campaign Budget
-                    </label>
-                    <select
-                      value={formData.budgetTier}
-                      onChange={(e) => setFormData({ ...formData, budgetTier: e.target.value })}
-                      className="w-full bg-[#FAFAFA] border border-[#E5E5E5] focus:border-[#D71920] px-4 py-3 text-xs text-[#111111] focus:outline-none transition-colors rounded-lg"
-                    >
-                      <option value="$25,000 - $50,000" className="bg-white text-[#111111]">$25,000 - $50,000</option>
-                      <option value="$50,000 - $100,000" className="bg-white text-[#111111]">$50,000 - $100,000</option>
-                      <option value="$100,000 - $250,000" className="bg-white text-[#111111]">$100,000 - $250,000</option>
-                      <option value="$250,000+" className="bg-white text-[#111111]">$250,000+ Enterprise Tier</option>
-                    </select>
+                    <input
+                      type="tel"
+                      required
+                      placeholder="e.g. +1 (305) 555-0198"
+                      value={formData.phone}
+                      onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                      className="w-full bg-[#FAFAFA] border border-[#E5E5E5] focus:border-[#D71920] px-4 py-3 text-xs text-[#111111] placeholder-[#777777] focus:outline-none transition-colors rounded-lg"
+                    />
                   </div>
                 </div>
+
 
                 {/* Brief Message */}
                 <div className="space-y-2">
                   <label className="text-xs font-mono uppercase tracking-wider text-[#111111] font-semibold">
-                    Project Brief & Key Deliverables
+                    Note / Brief Overview *
                   </label>
                   <textarea
                     rows={3}
@@ -222,6 +276,18 @@ export const PartnerModal: React.FC<PartnerModalProps> = ({ isOpen, onClose }) =
                   />
                 </div>
 
+                {/* Captcha */}
+                <div className="flex items-center gap-3">
+                  <HelpCircle className="w-4 h-4 text-[#D71920]" />
+                  <div className="text-sm font-semibold">{captchaQuestion}</div>
+                  <input value={captchaInput} onChange={(e) => setCaptchaInput(e.target.value.replace(/[^0-9]/g, ''))} placeholder="Answer" className="w-20 px-3 py-2 bg-white border border-[#E5E5E5] rounded" />
+                  <input type="text" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} tabIndex={-1} autoComplete="off" style={{position:'absolute',left:'-9999px'}} />
+                </div>
+
+                {error && (
+                  <div className="text-sm text-[#B81218] font-semibold">{error}</div>
+                )}
+
                 {/* Footer Submit */}
                 <div className="pt-4 border-t border-[#E5E5E5] flex flex-col sm:flex-row items-center justify-between gap-4">
                   <div className="flex items-center gap-2 text-[#555555] text-[11px]">
@@ -231,9 +297,10 @@ export const PartnerModal: React.FC<PartnerModalProps> = ({ isOpen, onClose }) =
 
                   <button
                     type="submit"
-                    className="w-full sm:w-auto px-8 py-4 bg-[#D71920] hover:bg-[#B81218] text-white text-xs font-bold tracking-[0.2em] uppercase transition-all duration-300 flex items-center justify-center gap-2 cursor-pointer rounded-lg"
+                    disabled={isSubmitting}
+                    className="w-full sm:w-auto px-8 py-4 bg-[#D71920] hover:bg-[#B81218] disabled:bg-[#E5E5E5] disabled:text-[#999999] text-white text-xs font-bold tracking-[0.2em] uppercase transition-all duration-300 flex items-center justify-center gap-2 cursor-pointer rounded-lg"
                   >
-                    <span>SUBMIT MEDIA BRIEF</span>
+                    <span>{isSubmitting ? 'SUBMITTING...' : 'SUBMIT MEDIA BRIEF'}</span>
                     <Send className="w-4 h-4" />
                   </button>
                 </div>

@@ -1,14 +1,123 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { GLOBAL_BUREAUS } from '../data/content';
 import { ArrowRight } from 'lucide-react';
-
-const darkWorldMap = '/images/dark_world_map_1785064243557 copy.jpg';
 
 interface GlobalMapProps {
   onExploreJourney?: () => void;
 }
 
 export const GlobalMap: React.FC<GlobalMapProps> = ({ onExploreJourney }) => {
+  const mapRef = useRef<HTMLDivElement | null>(null);
+
+  const [selected, setSelected] = useState<string | null>(null);
+  const initialCenter: [number, number] = [20, 0];
+  const initialZoom = 3;
+
+  useEffect(() => {
+    // Dynamically load Leaflet CSS + JS so we don't add a build dependency
+    const leafletCss = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+    const leafletJs = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+
+    if (!document.querySelector(`link[href="${leafletCss}"]`)) {
+      const l = document.createElement('link');
+      l.rel = 'stylesheet';
+      l.href = leafletCss;
+      document.head.appendChild(l);
+    }
+
+    const loadScript = (src: string) =>
+      new Promise<void>((resolve, reject) => {
+        if ((window as any).L) return resolve();
+        const s = document.createElement('script');
+        s.src = src;
+        s.async = true;
+        s.onload = () => resolve();
+        s.onerror = () => reject();
+        document.body.appendChild(s);
+      });
+
+    let mapInstance: any = null;
+
+    loadScript(leafletJs)
+      .then(() => {
+        const L = (window as any).L;
+        if (!mapRef.current || !L) return;
+
+        // Create map, add minimalist tile layer (no small labels) and markers
+        mapInstance = L.map(mapRef.current, { zoomControl: false, attributionControl: false }).setView(initialCenter, initialZoom);
+        // Minimalist base tiles (no small labels)
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}.png', {
+          maxZoom: 18,
+        }).addTo(mapInstance);
+
+        const markers: any[] = GLOBAL_BUREAUS.map((b) => {
+          const pinHtml = `
+            <span class="cp-pin">
+              <span class="cp-pin-inner"></span>
+            </span>`;
+
+          const icon = L.divIcon({ className: 'cp-pin-icon', html: pinHtml, iconSize: [24, 24], iconAnchor: [12, 24] });
+          const m = L.marker([b.latLng.lat, b.latLng.lng], { icon }).addTo(mapInstance);
+          // show tooltip permanently for all bureau markers
+          m.bindTooltip(`<strong>${b.city}</strong><span class='cp-label-muted'> (${b.country})</span>`, { direction: 'top', offset: [0, -12], permanent: true, className: 'cp-marker-label' });
+          // On click, focus this country, open tooltip, and set selected state
+          m.on('click', () => {
+            const focusZoom = 6;
+            mapInstance.setView(m.getLatLng(), focusZoom, { animate: true });
+            setSelected(b.id);
+            // lock zoom at focus level
+            mapInstance.setMinZoom(focusZoom);
+            mapInstance.setMaxZoom(focusZoom);
+            m.openTooltip();
+          });
+          return m;
+        });
+
+        if (markers.length) {
+          const group = L.featureGroup(markers);
+          // Fit map to show all markers and lock zoom to a slightly tighter fitted level
+          // reduce padding so the map appears a bit more zoomed-in by default
+          mapInstance.fitBounds(group.getBounds().pad(0.1));
+          const fittedZoom = mapInstance.getZoom();
+          mapInstance.setMinZoom(fittedZoom);
+          mapInstance.setMaxZoom(fittedZoom);
+          mapInstance.scrollWheelZoom.disable();
+          mapInstance.doubleClickZoom.disable();
+          mapInstance.touchZoom.disable();
+          mapInstance.boxZoom.disable();
+
+          // Add a small reset control to restore initial view and relock
+          const ResetControl = L.Control.extend({
+            onAdd: function () {
+              const el = L.DomUtil.create('div', 'cp-reset-control');
+              el.title = 'Reset map view';
+              el.innerHTML = '\u21BB';
+              L.DomEvent.disableClickPropagation(el);
+              L.DomEvent.on(el, 'click', () => {
+                mapInstance.setView(initialCenter, initialZoom, { animate: true });
+                mapInstance.setMinZoom(initialZoom);
+                mapInstance.setMaxZoom(initialZoom);
+                setSelected(null);
+              });
+              return el;
+            }
+          });
+
+          L.control.zoom({ position: 'topright' }).addTo(mapInstance);
+          new ResetControl({ position: 'topright' }).addTo(mapInstance);
+
+          // no default selection: all tooltips are already permanent and visible
+        }
+      })
+      .catch(() => {
+        // If Leaflet fails to load, do nothing — map will gracefully degrade
+      });
+
+    return () => {
+      if (mapInstance) mapInstance.remove();
+    };
+  }, []);
+
   return (
     <section id="global-presence" className="w-full bg-[#FAFAFA] text-[#111111] py-16 lg:py-20 relative overflow-hidden border-t border-[#E5E5E5] transition-colors duration-300">
       
@@ -55,97 +164,34 @@ export const GlobalMap: React.FC<GlobalMapProps> = ({ onExploreJourney }) => {
 
         {/* Large Full-Width Professional Map Container */}
         <div className="w-full bg-white p-3 sm:p-6 md:p-8 border border-[#E5E5E5] relative rounded-2xl shadow-[0_15px_40px_rgba(0,0,0,0.06)] overflow-hidden">
-          
-          {/* World Map Canvas */}
-          <div className="relative w-full h-[450px] sm:h-[580px] lg:h-[650px] rounded-xl overflow-hidden bg-[#0A0D12] flex items-center justify-center border border-[#222]">
-            
-            {/* High-Resolution Dotted Dark World Map Image */}
-            <img
-              src={darkWorldMap}
-              alt="Global Network Map"
-              referrerPolicy="no-referrer"
-              className="absolute inset-0 w-full h-full object-cover opacity-70 mix-blend-screen pointer-events-none"
-            />
 
-            {/* World Map SVG Overlay for Arcs & Glows */}
-            <svg
-              viewBox="0 0 1000 500"
-              className="absolute inset-0 w-full h-full object-fill pointer-events-none z-10"
-            >
-              <defs>
-                <linearGradient id="arc-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset="0%" stopColor="#D71920" stopOpacity="0.8" />
-                  <stop offset="50%" stopColor="#FF9900" stopOpacity="0.9" />
-                  <stop offset="100%" stopColor="#D71920" stopOpacity="0.8" />
-                </linearGradient>
-                <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
-                  <feGaussianBlur stdDeviation="3" result="blur" />
-                  <feComposite in="SourceGraphic" in2="blur" operator="over" />
-                </filter>
-              </defs>
+          {/* World Map Canvas - interactive */}
+          <div className="relative w-full h-[480px] sm:h-[620px] lg:h-[720px] rounded-xl overflow-hidden bg-[#F6F6F6] flex items-center justify-center border border-[#E5E5E5]">
 
-              {/* Arc connections between US, UK, Philippines, Australia, Dubai, Mumbai, Singapore */}
-              {[
-                { from: { x: 280, y: 190 }, to: { x: 480, y: 140 } }, // US (NY) to UK (London)
-                { from: { x: 480, y: 140 }, to: { x: 620, y: 220 } }, // UK to Dubai
-                { from: { x: 620, y: 220 }, to: { x: 720, y: 250 } }, // Dubai to Mumbai
-                { from: { x: 720, y: 250 }, to: { x: 820, y: 300 } }, // Mumbai to Singapore
-                { from: { x: 820, y: 300 }, to: { x: 830, y: 265 } }, // Singapore to Philippines (Manila)
-                { from: { x: 830, y: 265 }, to: { x: 890, y: 390 } }, // Philippines to Australia (Sydney)
-                { from: { x: 280, y: 190 }, to: { x: 890, y: 390 } }, // Trans-Pacific US to Australia
-              ].map((arc, index) => {
-                const cx = (arc.from.x + arc.to.x) / 2;
-                const cy = Math.min(arc.from.y, arc.to.y) - 40;
-                return (
-                  <g key={`arc-${index}`}>
-                    <path
-                      d={`M ${arc.from.x} ${arc.from.y} Q ${cx} ${cy} ${arc.to.x} ${arc.to.y}`}
-                      fill="none"
-                      stroke="url(#arc-gradient)"
-                      strokeWidth="1.8"
-                      strokeDasharray="5 4"
-                      filter="url(#glow)"
-                      className="opacity-75"
-                    />
-                  </g>
-                );
-              })}
-            </svg>
+            {/* Map container (Leaflet will render here) */}
+            <div ref={mapRef} id="cornerpoint-map" className="absolute inset-4 rounded-lg overflow-hidden z-10" style={{ borderRadius: 12 }} />
 
-            {/* Bureau Location Nodes & Labels */}
-            {GLOBAL_BUREAUS.map((bureau) => {
-              return (
-                <div
-                  key={bureau.id}
-                  style={{
-                    left: `${bureau.coords.x}%`,
-                    top: `${bureau.coords.y}%`,
-                  }}
-                  className="absolute -translate-x-2.5 -translate-y-2.5 group z-20"
-                >
-                  {/* Glowing Point + Label Container */}
-                  <div className="relative flex items-center gap-2">
-                    {/* Pulse Circle */}
-                    <div className="relative flex items-center justify-center shrink-0">
-                      <div
-                        className="w-4 h-4 rounded-full bg-[#FF5500] ring-4 ring-[#D71920]/40 shadow-[0_0_15px_#FF5500]"
-                      />
-                      <div className="absolute inset-0 rounded-full bg-[#FF5500]/60 animate-ping pointer-events-none" />
+            {/* Selected bureau info card */}
+            <div className="absolute left-6 bottom-6 z-30">
+              {selected ? (
+                (() => {
+                  const b = GLOBAL_BUREAUS.find((x) => x.id === selected);
+                  if (!b) return null;
+                  return (
+                    <div className="bg-white shadow-lg p-4 rounded-lg w-64 border border-[#EAEAEA]">
+                      <div className="text-xs text-[#777777] uppercase tracking-wider mb-1">Bureau</div>
+                      <div className="font-semibold text-sm text-[#111111]">{b.city}</div>
+                      <div className="text-xs text-[#D71920] font-semibold mt-1">{b.country}</div>
+                      <div className="text-[12px] text-[#555555] mt-2">{b.studioCapabilities}</div>
                     </div>
+                  );
+                })()
+              ) : null}
+            </div>
 
-                    {/* Clean Uppercase City & Country Badge */}
-                    <div className="bg-[#111111]/90 backdrop-blur-md border border-[#D71920]/50 px-2.5 py-1 rounded-sm flex items-center gap-1.5 shadow-lg">
-                      <span className="text-[11px] sm:text-[12px] font-sans font-bold tracking-wider text-white uppercase select-none">
-                        {bureau.city}
-                      </span>
-                      <span className="text-[9px] sm:text-[10px] font-mono text-[#D71920] font-semibold uppercase">
-                        ({bureau.country})
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
+            {/* Decorative SVG overlay removed (wires/arcs) per request for a cleaner map */}
+
+            {/* When Leaflet is used, markers render inside the map. We keep this block for fallback or decorative labels if needed. */}
           </div>
 
         </div>

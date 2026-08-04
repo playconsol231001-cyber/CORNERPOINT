@@ -1,37 +1,34 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { HERO_SLIDES } from '../data/content';
 import { Sparkles, Radio, ArrowRight } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 
 interface HeroProps {
-  onOpenVideoModal?: () => void;
   onOpenPartnerModal: () => void;
-  onExploreWorld?: () => void;
 }
+
+const SLIDER_IMAGES = [
+  '/images/slider1.jpg',
+  '/images/slider2.jpg',
+  '/images/slider3.jpg',
+  '/images/slider4.jpg',
+  '/images/slider5.jpg',
+  '/images/slider6.jpg',
+];
 
 export const Hero: React.FC<HeroProps> = ({
   onOpenPartnerModal,
 }) => {
   const [currentSlideIndex, setCurrentSlideIndex] = useState(0);
-  const [videoError, setVideoError] = useState(false);
-  const videoRef = useRef<HTMLVideoElement>(null);
-
-  const activeSlide = HERO_SLIDES[currentSlideIndex];
+  const activeSlide = HERO_SLIDES[currentSlideIndex % HERO_SLIDES.length];
+  const activeBackground = SLIDER_IMAGES[currentSlideIndex % SLIDER_IMAGES.length];
 
   useEffect(() => {
     const timer = setInterval(() => {
-      setCurrentSlideIndex((prev) => (prev + 1) % HERO_SLIDES.length);
-      setVideoError(false);
+      setCurrentSlideIndex((prev) => prev + 1);
     }, 9000);
     return () => clearInterval(timer);
   }, []);
-
-  useEffect(() => {
-    if (videoRef.current) {
-      videoRef.current.currentTime = 0;
-      videoRef.current.play().catch(() => setVideoError(true));
-    }
-  }, [currentSlideIndex]);
 
   return (
     <section id="hero" className="relative w-full min-h-screen flex items-center justify-center overflow-hidden bg-[#FAFAFA] text-[#111111] pt-20 border-b border-[#E5E5E5]">
@@ -39,47 +36,27 @@ export const Hero: React.FC<HeroProps> = ({
       {/* Background Video / Animated Background Container */}
       <AnimatePresence mode="wait">
         <motion.div
-          key={activeSlide.id}
+          key={`background-${currentSlideIndex}`}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
           className="absolute inset-0 z-0 overflow-hidden"
         >
-          {/* Continuous Slow Camera Motion Container for Video Effect */}
           <motion.div
             initial={{ scale: 1.02, x: 0 }}
             animate={{ scale: 1.12, x: -15 }}
             transition={{ duration: 12, ease: 'linear', repeat: Infinity, repeatType: 'reverse' }}
             className="w-full h-full relative"
           >
-            {/* HTML5 Video Layer */}
-            {activeSlide.videoUrl && !videoError ? (
-              <video
-                ref={videoRef}
-                autoPlay
-                loop
-                muted
-                playsInline
-                onError={() => setVideoError(true)}
-                className="w-full h-full object-cover object-center filter grayscale contrast-[1.1] brightness-[1.05] opacity-25 mix-blend-multiply"
-              >
-                <source src={activeSlide.videoUrl} type="video/mp4" />
-              </video>
-            ) : null}
-
-            {/* Fallback Image Layer with Video Motion */}
-            {(videoError || !activeSlide.videoUrl) && (
-              <img
-                src={activeSlide.bgImage}
-                alt="Hero Video Background"
-                className="w-full h-full object-cover object-center filter grayscale contrast-[1.1] brightness-[1.05] opacity-25 mix-blend-multiply"
-                referrerPolicy="no-referrer"
-              />
-            )}
+            <img
+              src={activeBackground}
+              alt="Hero Slider Background"
+              className="w-full h-full object-cover object-center filter grayscale contrast-[1.1] brightness-[1.05] opacity-25 mix-blend-multiply"
+              referrerPolicy="no-referrer"
+            />
           </motion.div>
 
-          {/* Light Mode Vignette & Gradient Overlays for High-End Readability */}
           <div className="absolute inset-0 bg-gradient-to-r from-[#FAFAFA] via-[#FAFAFA]/90 to-transparent z-10" />
           <div className="absolute inset-0 bg-gradient-to-t from-[#FAFAFA] via-transparent to-[#FAFAFA]/60 z-10" />
         </motion.div>

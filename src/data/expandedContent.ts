@@ -69,7 +69,7 @@ export const EXPANDED_SERVICES: ServiceItem[] = [
     id: 'executive-interviews',
     iconName: 'Mic',
     title: 'Executive Interviews',
-    description: 'In-depth 1-on-1 video interviews and podcasts with industry CEOs, Founders, and Policy Makers in 4K studio quality.',
+    description: 'Structured leadership interviews and executive podcast sessions produced to premium broadcast standards.',
     category: 'Broadcasting & Audio',
     fullDetails: {
       overview: ' cornerpoint Executive Interviews elevate top leaders through structured, broadcast-grade dialogue recorded on location or in our state-of-the-art studios.',

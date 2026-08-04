@@ -132,7 +132,7 @@ export default function App() {
             {/* Global Presence Section */}
             <GlobalMap
               onExploreJourney={() => {
-                setCurrentPage('contact');
+                setCurrentPage('company');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
             />
@@ -144,6 +144,11 @@ export default function App() {
           </>
         );
     }
+  };
+
+  const handleRequestProposal = () => {
+    setSelectedService(null);
+    setPartnerModalOpen(true);
   };
 
   return (
@@ -183,7 +188,7 @@ export default function App() {
         <ServiceModal
           service={selectedService}
           onClose={() => setSelectedService(null)}
-          onRequestProposal={() => setPartnerModalOpen(true)}
+          onRequestProposal={handleRequestProposal}
         />
       </div>
     </ThemeProvider>
