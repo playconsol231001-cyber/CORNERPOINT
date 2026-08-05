@@ -190,10 +190,6 @@ export const Navbar: React.FC<NavbarProps> = ({
                       <Mail className="w-4 h-4 text-[#D71920]" />
                       <span>info@cornerpointmedia.com</span>
                     </div>
-                    <div className="flex items-center gap-3">
-                      <Phone className="w-4 h-4 text-[#D71920]" />
-                      <span>+1 (305) 555-0198</span>
-                    </div>
                   </div>
                 </div>
 
@@ -208,18 +204,6 @@ export const Navbar: React.FC<NavbarProps> = ({
                     <span>BECOME A MEDIA PARTNER</span>
                     <ArrowRight className="w-4 h-4" />
                   </button>
-
-                  <a
-                    href="#download-kit"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      alert("Downloading Cornerpoint Media Kit (2026 Edition PDF)...");
-                    }}
-                    className="w-full py-3 border border-[#111111] hover:border-[#D71920] text-[#111111] hover:text-[#D71920] text-xs font-semibold tracking-widest uppercase transition-colors flex items-center justify-center gap-2 cursor-pointer"
-                  >
-                    <Download className="w-3.5 h-3.5 text-[#555555]" />
-                    <span>DOWNLOAD MEDIA KIT (PDF)</span>
-                  </a>
                 </div>
               </div>
             </div>
