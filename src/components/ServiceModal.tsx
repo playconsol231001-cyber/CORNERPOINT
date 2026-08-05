@@ -126,7 +126,7 @@ export const ServiceModal: React.FC<ServiceModalProps> = ({
               <button
                 onClick={() => {
                   onClose();
-                  onRequestProposal();
+                  onRequestProposal(service.title);
                 }}
                 className="w-full sm:w-auto px-8 py-3.5 bg-[#D71920] hover:bg-[#B81218] text-white text-xs font-bold tracking-widest uppercase transition-colors flex items-center justify-center gap-2 cursor-pointer rounded-lg"
               >

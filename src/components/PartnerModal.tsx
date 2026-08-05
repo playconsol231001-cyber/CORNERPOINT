@@ -27,15 +27,18 @@ export const PartnerModal: React.FC<PartnerModalProps> = ({ isOpen, onClose }) =
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  React.useEffect(() => {
-    if (!isOpen) return;
-
+  const resetCaptcha = () => {
     const a = Math.floor(Math.random() * 20) + 5;
     const b = Math.floor(Math.random() * 30) + 3;
-
     setCaptchaQuestion(`${a} + ${b} = ?`);
     setCaptchaAnswer(a + b);
     setCaptchaInput('');
+  };
+
+  React.useEffect(() => {
+    if (!isOpen) return;
+
+    resetCaptcha();
     setHoneypot('');
     setFormStart(Date.now());
     setError(null);
@@ -73,12 +76,12 @@ export const PartnerModal: React.FC<PartnerModalProps> = ({ isOpen, onClose }) =
       return;
     }
 
-    if (Date.now() - formStart < 1500) {
+    if (Date.now() - formStart < 2500) {
       setError('Please take a moment to complete the form before submitting.');
       return;
     }
 
-    if (!captchaInput) {
+    if (!captchaInput.trim()) {
       setError('Please answer the verification question.');
       return;
     }
@@ -91,8 +94,12 @@ export const PartnerModal: React.FC<PartnerModalProps> = ({ isOpen, onClose }) =
     setIsSubmitting(true);
 
     try {
-      await sendForm({ type: 'partner', ...formData });
-      setSubmitted(true);
+      const result = await sendForm({ type: 'partner', ...formData });
+      if (result?.dummy) {
+        setSubmitted(true);
+      } else {
+        setSubmitted(true);
+      }
     } catch (err: any) {
       console.error('Partner submit error', err);
       setError(err?.message || 'Submission failed — please try again later.');
@@ -277,11 +284,41 @@ export const PartnerModal: React.FC<PartnerModalProps> = ({ isOpen, onClose }) =
                 </div>
 
                 {/* Captcha */}
-                <div className="flex items-center gap-3">
-                  <HelpCircle className="w-4 h-4 text-[#D71920]" />
-                  <div className="text-sm font-semibold">{captchaQuestion}</div>
-                  <input value={captchaInput} onChange={(e) => setCaptchaInput(e.target.value.replace(/[^0-9]/g, ''))} placeholder="Answer" className="w-20 px-3 py-2 bg-white border border-[#E5E5E5] rounded" />
-                  <input type="text" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} tabIndex={-1} autoComplete="off" style={{position:'absolute',left:'-9999px'}} />
+                <div className="flex flex-col gap-3 bg-[#FAFAFA] border border-[#E5E5E5] rounded-xl p-4">
+                  <div className="flex items-center gap-3 text-sm font-semibold text-[#111111]">
+                    <HelpCircle className="w-4 h-4 text-[#D71920]" />
+                    <span>Human verification</span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <div className="text-sm font-semibold text-[#111111] bg-white border border-[#E5E5E5] rounded-md px-3 py-2">
+                      {captchaQuestion}
+                    </div>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      pattern="[0-9]*"
+                      value={captchaInput}
+                      onChange={(e) => setCaptchaInput(e.target.value.replace(/[^0-9]/g, ''))}
+                      placeholder="Answer"
+                      className="w-24 px-3 py-2 bg-white border border-[#E5E5E5] focus:border-[#D71920] rounded-md text-sm text-[#111111] outline-none transition-colors"
+                    />
+                    <button
+                      type="button"
+                      onClick={resetCaptcha}
+                      className="text-sm text-[#777777] hover:text-[#111111] px-2 py-1"
+                    >
+                      ↻ Refresh
+                    </button>
+                  </div>
+                  <input
+                    type="text"
+                    value={honeypot}
+                    onChange={(e) => setHoneypot(e.target.value)}
+                    tabIndex={-1}
+                    autoComplete="off"
+                    aria-hidden="true"
+                    style={{ position: 'absolute', left: '-9999px', top: 'auto', width: '1px', height: '1px', overflow: 'hidden' }}
+                  />
                 </div>
 
                 {error && (

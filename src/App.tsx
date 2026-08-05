@@ -27,6 +27,7 @@ export default function App() {
   const [videoModalOpen, setVideoModalOpen] = useState(false);
   const [partnerModalOpen, setPartnerModalOpen] = useState(false);
   const [selectedService, setSelectedService] = useState<ServiceItem | null>(null);
+  const [requestedService, setRequestedService] = useState<string | null>(null);
 
   const handleNavigateSection = (id: string) => {
     if (currentPage !== 'home') {
@@ -81,7 +82,7 @@ export default function App() {
           />
         );
       case 'contact':
-        return <ContactPage />;
+        return <ContactPage requestedService={requestedService || undefined} />;
       case 'careers':
         return <CareersPage />;
       case 'blog':
@@ -146,9 +147,12 @@ export default function App() {
     }
   };
 
-  const handleRequestProposal = () => {
+  const handleRequestProposal = (serviceTitle?: string) => {
     setSelectedService(null);
-    setPartnerModalOpen(true);
+    setRequestedService(serviceTitle || null);
+    setPartnerModalOpen(false);
+    setCurrentPage('contact');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
